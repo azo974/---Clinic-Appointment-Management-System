@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام إدارة المواعيد</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet" id="bootstrapCSS">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-primary mb-4">
+    <div class="container d-flex justify-content-between align-items-center">
+      <span class="navbar-brand mb-0 h1"><i class="bi bi-calendar2-check"></i> <span data-i18n="appTitle">نظام إدارة المواعيد</span></span>
+      <button class="btn btn-outline-light btn-sm" onclick="toggleLang()" id="langBtn">English</button>
+    </div>
+  </nav>
+
+  <div class="container pb-5">
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-calendar-event"></i></div>
+            <div><div class="text-muted small" data-i18n="total">إجمالي المواعيد</div><div class="fs-4 fw-bold" id="totalCount">0</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle"></i></div>
+            <div><div class="text-muted small" data-i18n="done">تم الحضور</div><div class="fs-4 fw-bold" id="doneCount">0</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div>
+            <div><div class="text-muted small" data-i18n="upcoming">قادمة</div><div class="fs-4 fw-bold" id="pendingCount">0</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body d-flex flex-wrap gap-2 justify-content-between align-items-center">
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-outline-primary btn-sm filter-btn active" data-filter="all" onclick="setFilter('all')" data-i18n="all">الكل</button>
+          <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="today" onclick="setFilter('today')" data-i18n="today">اليوم</button>
+          <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="قادم" onclick="setFilter('قادم')" data-i18n="upcoming">قادم</button>
+          <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="تم" onclick="setFilter('تم')" data-i18n="done">تم</button>
+          <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="ملغي" onclick="setFilter('ملغي')" data-i18n="cancelled">ملغي</button>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#appointmentModal" onclick="openAddModal()">
+          <i class="bi bi-plus-lg"></i> <span data-i18n="add">إضافة موعد</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th data-i18n="patient">اسم المريض</th>
+              <th data-i18n="phone">الجوال</th>
+              <th data-i18n="date">التاريخ</th>
+              <th data-i18n="time">الوقت</th>
+              <th data-i18n="visitType">نوع الزيارة</th>
+              <th data-i18n="status">الحالة</th>
+              <th class="text-center" data-i18n="actions">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="appointmentsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="appointmentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle" data-i18n="add">إضافة موعد جديد</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="appointmentId">
+          <div class="mb-3"><label class="form-label" data-i18n="patient">اسم المريض</label><input type="text" class="form-control" id="patientName"></div>
+          <div class="mb-3"><label class="form-label" data-i18n="phone">رقم الجوال</label><input type="text" class="form-control" id="phone"></div>
+          <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label" data-i18n="date">التاريخ</label><input type="date" class="form-control" id="appointmentDate"></div>
+            <div class="col-md-6 mb-3"><label class="form-label" data-i18n="time">الوقت</label><input type="time" class="form-control" id="appointmentTime"></div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" data-i18n="visitType">نوع الزيارة</label>
+              <select class="form-select" id="visitType">
+                <option value="كشف" data-i18n="checkup">كشف</option>
+                <option value="مراجعة" data-i18n="followup">مراجعة</option>
+                <option value="استشارة" data-i18n="consult">استشارة</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" data-i18n="status">الحالة</label>
+              <select class="form-select" id="status">
+                <option value="قادم" data-i18n="upcoming">قادم</option>
+                <option value="تم" data-i18n="done">تم</option>
+                <option value="ملغي" data-i18n="cancelled">ملغي</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3"><label class="form-label" data-i18n="notes">ملاحظات</label><textarea class="form-control" id="notes" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="cancel">إلغاء</button>
+          <button type="button" class="btn btn-primary" onclick="saveAppointment()" data-i18n="save">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 start-0 p-3">
+    <div id="liveToast" class="toast align-items-center text-bg-success border-0"><div class="d-flex"><div class="toast-body" id="toastMessage"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
